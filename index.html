@@ -1,0 +1,2489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#d35400">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>SalesPro - Field Sales & Territory Management</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #d35400;
+            --primary-light: #e67e22;
+            --primary-dark: #a04000;
+            --secondary: #2c3e50;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --info: #3498db;
+            --bg-primary: #f8f9fc;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a2e;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.12);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ==================== LOGIN SCREEN ==================== */
+        .login-screen {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #d35400 0%, #e67e22 50%, #f39c12 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-screen::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            animation: float 15s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(30px, 30px) rotate(5deg); }
+        }
+
+        .login-card {
+            background: var(--bg-card);
+            padding: 40px 32px;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            max-width: 420px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-logo-icon {
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            box-shadow: 0 8px 24px rgba(211, 84, 0, 0.3);
+        }
+
+        .login-logo-icon svg { width: 40px; height: 40px; fill: white; }
+
+        .login-logo h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .login-logo p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .form-group { margin-bottom: 20px; }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: var(--bg-primary);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(211, 84, 0, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            box-shadow: 0 4px 16px rgba(211, 84, 0, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(211, 84, 0, 0.4);
+        }
+
+        .login-error {
+            background: #fef2f2;
+            color: var(--danger);
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            margin-top: 16px;
+            display: none;
+            border-left: 3px solid var(--danger);
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 8px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .mode-btn:hover { border-color: var(--primary); }
+
+        .mode-btn.active {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(211,84,0,0.1) 0%, rgba(230,126,34,0.1) 100%);
+        }
+
+        .mode-btn-icon { font-size: 24px; margin-bottom: 4px; }
+        .mode-btn-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+
+        /* ==================== SALES MODE ==================== */
+        .app-container {
+            display: none;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        .app-container.active { display: block; }
+
+        .app-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 16px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(211, 84, 0, 0.3);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-logo {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-logo svg { width: 24px; height: 24px; fill: white; }
+
+        .header-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .header-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .header-stat {
+            background: rgba(255,255,255,0.15);
+            padding: 10px 8px;
+            border-radius: var(--radius-sm);
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-stat-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .header-stat-label {
+            font-size: 10px;
+            opacity: 0.9;
+            text-transform: uppercase;
+        }
+
+        .main-content { padding: 20px; }
+
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .quick-action {
+            background: var(--bg-card);
+            padding: 16px 8px;
+            border-radius: var(--radius-md);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border);
+        }
+
+        .quick-action:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary);
+        }
+
+        .quick-action-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+        }
+
+        .quick-action-icon svg { width: 24px; height: 24px; }
+
+        .quick-action-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .qa-sku .quick-action-icon { background: #e8f5e9; }
+        .qa-sku .quick-action-icon svg { fill: #27ae60; }
+        .qa-price .quick-action-icon { background: #e3f2fd; }
+        .qa-price .quick-action-icon svg { fill: #2196f3; }
+        .qa-scheme .quick-action-icon { background: #fff3e0; }
+        .qa-scheme .quick-action-icon svg { fill: #ff9800; }
+        .qa-expense .quick-action-icon { background: #fce4ec; }
+        .qa-expense .quick-action-icon svg { fill: #e91e63; }
+        .qa-new-customer .quick-action-icon { background: #e8eaf6; }
+        .qa-new-customer .quick-action-icon svg { fill: #673ab7; }
+        .qa-old-customer .quick-action-icon { background: #e0f7fa; }
+        .qa-old-customer .quick-action-icon svg { fill: #00bcd4; }
+        .qa-onboard .quick-action-icon { background: #f3e5f5; }
+        .qa-onboard .quick-action-icon svg { fill: #9c27b0; }
+        .qa-incentive .quick-action-icon { background: #fff8e1; }
+        .qa-incentive .quick-action-icon svg { fill: #ffc107; }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .card-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+
+        .visit-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .visit-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+        .visit-avatar {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            margin-right: 14px;
+            flex-shrink: 0;
+        }
+
+        .visit-info { flex: 1; min-width: 0; }
+
+        .visit-name {
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .visit-meta { font-size: 12px; color: var(--text-muted); }
+
+        .visit-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-visited { background: #dcfce7; color: #166534; }
+
+        .progress-container { margin-bottom: 16px; }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .progress-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+        .progress-value { font-size: 13px; font-weight: 700; color: var(--primary); }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-primary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* ==================== BOTTOM NAVIGATION ==================== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+            border-top: 1px solid var(--border);
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item.active .nav-icon { background: var(--primary); }
+        .nav-item.active .nav-icon svg { fill: white; }
+        .nav-item.active .nav-label { color: var(--primary); }
+
+        .nav-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 4px;
+        }
+
+        .nav-icon svg { width: 20px; height: 20px; fill: var(--text-muted); }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .page-screen { display: none; animation: fadeIn 0.3s ease; }
+        .page-screen.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==================== TERRITORY MODE ==================== */
+        .territory-container {
+            display: none;
+            width: 100%;
+            height: 100vh;
+            background: #f5f6fa;
+        }
+
+        .territory-container.active { display: block; }
+
+        .territory-header {
+            background: linear-gradient(135deg, #d35400 0%, #e67e22 100%);
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .territory-header h1 { font-size: 18px; font-weight: 600; }
+
+        .territory-header-info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .territory-main {
+            display: flex;
+            height: calc(100vh - 56px);
+        }
+
+        .territory-sidebar {
+            width: 360px;
+            background: white;
+            padding: 15px;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+        }
+
+        .map-container { flex-grow: 1; position: relative; }
+        #map { width: 100%; height: 100%; }
+
+        .tab-nav {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 5px;
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover { background: #e8e9ea; }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #d35400 0%, #e67e22 100%);
+            color: white;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .control-panel {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .control-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .control-group { margin-bottom: 12px; }
+
+        .control-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+            display: block;
+            font-weight: 600;
+        }
+
+        .territory-sidebar select,
+        .territory-sidebar input[type="text"],
+        .territory-sidebar input[type="number"] {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .territory-sidebar select:focus,
+        .territory-sidebar input:focus {
+            outline: none;
+            border-color: #e67e22;
+        }
+
+        .t-btn {
+            padding: 10px 16px;
+            background: linear-gradient(135deg, #d35400 0%, #e67e22 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .t-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(230, 126, 34, 0.3); }
+        .t-btn-success { background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); }
+        .t-btn-danger { background: linear-gradient(135deg, #c0392b 0%, #e74c3c 100%); }
+        .t-btn-info { background: linear-gradient(135deg, #2980b9 0%, #3498db 100%); }
+        .t-btn-success { background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); }
+        .t-btn-secondary { background: #6c757d; }
+
+        .stats-grid-t {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card-t {
+            background: linear-gradient(135deg, #fff9f5 0%, #fff5eb 100%);
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 3px solid #e67e22;
+        }
+
+        .stat-value-t { font-size: 22px; font-weight: 700; color: #d35400; }
+        .stat-label-t { font-size: 11px; color: #666; margin-top: 2px; }
+
+        .map-legend {
+            position: absolute;
+            bottom: 30px;
+            right: 10px;
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+            font-size: 12px;
+            z-index: 1000;
+            max-width: 180px;
+        }
+
+        .legend-title { font-weight: 700; margin-bottom: 8px; }
+        .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+        .legend-color { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #333; }
+
+        .territory-item {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #e67e22;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+
+        .territory-header-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 8px;
+        }
+
+        .territory-name { font-size: 14px; font-weight: 700; }
+        .territory-id { font-size: 11px; color: #e67e22; font-weight: 600; }
+
+        .territory-stats-t {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+
+        .territory-stat-t { background: #f8f9fa; padding: 6px 8px; border-radius: 4px; }
+        .territory-stat-label { font-size: 10px; color: #666; }
+        .territory-stat-value { font-size: 12px; font-weight: 600; }
+
+        .retailer-list { max-height: 300px; overflow-y: auto; }
+        .retailer-item {
+            padding: 8px 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .retailer-item:hover { background: #fff5eb; }
+        .retailer-name-t { font-weight: 600; }
+        .retailer-meta { color: #888; font-size: 11px; margin-top: 2px; }
+
+        .action-btns { display: flex; gap: 5px; margin-top: 8px; }
+        .action-btns button {
+            padding: 4px 8px;
+            font-size: 11px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .map-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .map-control-panel {
+            background: white;
+            padding: 10px 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            font-size: 12px;
+        }
+
+        .map-control-panel label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            margin-bottom: 4px;
+        }
+
+        .hidden { display: none !important; }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .loading-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #e67e22;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ==================== MODAL ==================== */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--bg-card);
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            overflow: hidden;
+            animation: slideUpModal 0.3s ease;
+        }
+
+        @keyframes slideUpModal {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close svg { width: 20px; height: 20px; fill: white; }
+
+        .modal-body {
+            padding: 20px;
+            max-height: calc(90vh - 140px);
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-secondary {
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        select.form-input {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath fill='%2364748b' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 40px;
+        }
+
+        textarea.form-input {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* ==================== TOAST ==================== */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--secondary);
+            color: white;
+            padding: 14px 24px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            z-index: 1001;
+            display: none;
+        }
+
+        .toast.show { display: block; animation: toastIn 0.3s ease; }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        .user-menu {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 8px;
+            box-shadow: var(--shadow-lg);
+            z-index: 200;
+            display: none;
+            min-width: 180px;
+            border: 1px solid var(--border);
+        }
+
+        .user-menu.show { display: block; animation: fadeIn 0.2s ease; }
+
+        .user-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .user-menu-item:hover { background: var(--bg-primary); }
+        .user-menu-item svg { width: 18px; height: 18px; fill: var(--text-muted); }
+        .user-menu-item span { font-size: 14px; }
+
+        .user-menu-divider { height: 1px; background: var(--border); margin: 8px 0; }
+
+        @media (max-width: 768px) {
+            .territory-sidebar { display: none; }
+            .map-container { width: 100%; }
+            .quick-actions { grid-template-columns: repeat(2, 1fr); }
+            .header-stats { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN SCREEN -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-card">
+            <div class="login-logo">
+                <div class="login-logo-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                </div>
+                <h1>SalesPro</h1>
+                <p>Field Sales & Territory Management</p>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Username</label>
+                <input type="text" class="form-input" id="loginUsername" placeholder="Enter your username" value="admin">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" class="form-input" id="loginPassword" placeholder="Enter your password" value="admin123">
+            </div>
+            <div class="mode-selector">
+                <div class="mode-btn active" id="modeSales" onclick="selectMode('sales')">
+                    <div class="mode-btn-icon">📱</div>
+                    <div class="mode-btn-label">Sales Mode</div>
+                </div>
+                <div class="mode-btn" id="modeTerritory" onclick="selectMode('territory')">
+                    <div class="mode-btn-icon">🗺️</div>
+                    <div class="mode-btn-label">Territory Mode</div>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="handleLogin()" style="margin-top: 20px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M10 17v-3H3v-4h7V7l5 5-5 5zm3-15h9v20h-9v-2h7V4h-7V2z"/></svg>
+                Sign In
+            </button>
+            <div class="login-error" id="loginError">Invalid username or password</div>
+        </div>
+    </div>
+
+    <!-- SALES MODE APP -->
+    <div class="app-container" id="appContainer">
+        <header class="app-header">
+            <div class="header-top">
+                <div class="header-brand">
+                    <div class="header-logo">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                    </div>
+                    <span class="header-title">SalesPro</span>
+                </div>
+                <div class="header-user">
+                    <div class="user-avatar" id="userAvatar" onclick="toggleUserMenu()">JD</div>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="header-stat">
+                    <div class="header-stat-value">₹45K</div>
+                    <div class="header-stat-label">Target</div>
+                </div>
+                <div class="header-stat">
+                    <div class="header-stat-value">₹32K</div>
+                    <div class="header-stat-label">Achieved</div>
+                </div>
+                <div class="header-stat">
+                    <div class="header-stat-value">8/12</div>
+                    <div class="header-stat-label">Visits</div>
+                </div>
+                <div class="header-stat">
+                    <div class="header-stat-value">15</div>
+                    <div class="header-stat-label">Orders</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="user-menu" id="userMenu">
+            <div class="user-menu-item" onclick="switchToTerritory()">
+                <svg viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
+                <span>Territory Mode</span>
+            </div>
+            <div class="user-menu-item">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                <span>My Profile</span>
+            </div>
+            <div class="user-menu-divider"></div>
+            <div class="user-menu-item" onclick="handleLogout()">
+                <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+                <span>Sign Out</span>
+            </div>
+        </div>
+
+        <!-- HOME PAGE -->
+        <div class="page-screen active" id="pageHome">
+            <div class="main-content">
+                <div class="section-title">Quick Actions</div>
+                <div class="quick-actions">
+                    <div class="quick-action qa-sku" onclick="openModal('addSku')">
+                        <div class="quick-action-icon">
+                            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14h-2V9h2v8zm4 0h-2V7h2v10zm-8 0H6v-4h2v4z"/></svg>
+                        </div>
+                        <div class="quick-action-label">Add SKU</div>
+                    </div>
+                    <div class="quick-action qa-price" onclick="openModal('addPrice')">
+                        <div class="quick-action-icon">
+                            <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+                        </div>
+                        <div class="quick-action-label">Price</div>
+                    </div>
+                    <div class="quick-action qa-scheme" onclick="openModal('addScheme')">
+                        <div class="quick-action-icon">
+                            <svg viewBox="0 0 24 24"><path d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z"/></svg>
+                        </div>
+                        <div class="quick-action-label">Scheme</div>
+                    </div>
+                    <div class="quick-action qa-expense" onclick="openModal('addExpense')">
+                        <div class="quick-action-icon">
+                            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                        </div>
+                        <div class="quick-action-label">Expense</div>
+                    </div>
+                    <div class="quick-action qa-new-customer" onclick="openModal('addCustomer')">
+                        <div class="quick-action-icon">
+                            <svg viewBox="0 0 24 24"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                        </div>
+                        <div class="quick-action-label">New Cust</div>
+                    </div>
+                    <div class="quick-action qa-old-customer" onclick="openModal('oldCustomer')">
+                        <div class="quick-action-icon">
+                            <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                        </div>
+                        <div class="quick-action-label">Old Cust</div>
+                    </div>
+                    <div class="quick-action qa-onboard" onclick="openModal('onboarding')">
+                        <div class="quick-action-icon">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
+                        </div>
+                        <div class="quick-action-label">Onboard</div>
+                    </div>
+                    <div class="quick-action qa-incentive" onclick="openModal('incentive')">
+                        <div class="quick-action-icon">
+                            <svg viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2z"/></svg>
+                        </div>
+                        <div class="quick-action-label">Incentive</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Today's Target Progress</span>
+                        <span class="card-badge badge-warning">71%</span>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-header">
+                            <span class="progress-label">Sales Achievement</span>
+                            <span class="progress-value">₹32,000 / ₹45,000</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 71%"></div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-header">
+                            <span class="progress-label">Visit Completion</span>
+                            <span class="progress-value">8 / 12</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 67%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Today's Visits</span>
+                        <span class="card-badge badge-info">12 Scheduled</span>
+                    </div>
+                    <div id="todayVisits"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTTOM NAVIGATION -->
+        <nav class="bottom-nav">
+            <div class="nav-item active" onclick="switchPage('Home', this)">
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                </div>
+                <span class="nav-label">Home</span>
+            </div>
+            <div class="nav-item" onclick="switchPage('Customers', this)">
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                </div>
+                <span class="nav-label">Customers</span>
+            </div>
+            <div class="nav-item" onclick="switchPage('Products', this)">
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14h-2V9h2v8zm4 0h-2V7h2v10zm-8 0H6v-4h2v4z"/></svg>
+                </div>
+                <span class="nav-label">Products</span>
+            </div>
+            <div class="nav-item" onclick="switchPage('Reports', this)">
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+                </div>
+                <span class="nav-label">Reports</span>
+            </div>
+            <div class="nav-item" onclick="switchToTerritory()">
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
+                </div>
+                <span class="nav-label">Territory</span>
+            </div>
+        </nav>
+    </div>
+
+    <!-- TERRITORY MODE -->
+    <div class="territory-container" id="territoryContainer">
+        <div class="territory-header">
+            <h1>🗺️ Territory Management</h1>
+            <div class="territory-header-info">
+                <span id="userDisplayT"></span>
+                <span id="retailerCount">📍 0 Retailers</span>
+                <span id="dateDisplay"></span>
+                <button class="t-btn" style="width: auto; padding: 8px 16px;" onclick="switchToSales()">📱 Sales Mode</button>
+                <button class="t-btn t-btn-danger" style="width: auto; padding: 8px 16px;" onclick="handleLogout()">🚪 Logout</button>
+            </div>
+        </div>
+
+        <div class="territory-main">
+            <div class="territory-sidebar">
+                <div class="tab-nav">
+                    <button class="tab-btn active" onclick="switchTab('overview')">📊 Overview</button>
+                    <button class="tab-btn" onclick="switchTab('retailers')">🏪 Retailers</button>
+                    <button class="tab-btn" onclick="switchTab('territory')">🗺️ Territory</button>
+                    <button class="tab-btn" onclick="switchTab('export')">📥 Export</button>
+                </div>
+
+                <div class="tab-content active" id="overviewTab">
+                    <div class="control-panel">
+                        <div class="control-title">📈 System Statistics</div>
+                        <div class="stats-grid-t">
+                            <div class="stat-card-t">
+                                <div class="stat-value-t" id="totalRetailers">0</div>
+                                <div class="stat-label-t">Total Retailers</div>
+                            </div>
+                            <div class="stat-card-t">
+                                <div class="stat-value-t" id="totalTerritories">0</div>
+                                <div class="stat-label-t">Territories</div>
+                            </div>
+                            <div class="stat-card-t">
+                                <div class="stat-value-t" id="allocatedRetailers">0</div>
+                                <div class="stat-label-t">Allocated</div>
+                            </div>
+                            <div class="stat-card-t">
+                                <div class="stat-value-t" id="unallocatedRetailers">0</div>
+                                <div class="stat-label-t">Unallocated</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="control-panel">
+                        <div class="control-title">📊 Region Analysis</div>
+                        <div id="regionAnalysis"></div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="retailersTab">
+                    <div class="control-panel">
+                        <div class="control-title">🔍 Filter Retailers</div>
+                        <div class="control-group">
+                            <div class="control-label">Region</div>
+                            <select id="regionFilter" onchange="applyFilters()"><option value="all">All Regions</option></select>
+                        </div>
+                        <div class="control-group">
+                            <div class="control-label">Trade Type</div>
+                            <select id="tradeFilter" onchange="applyFilters()"><option value="all">All Types</option></select>
+                        </div>
+                        <div class="control-group">
+                            <div class="control-label">Allocation Status</div>
+                            <select id="allocationFilter" onchange="applyFilters()">
+                                <option value="all">All</option>
+                                <option value="allocated">Allocated Only</option>
+                                <option value="unallocated">Unallocated Only</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <div class="control-label">Search</div>
+                            <input type="text" id="searchInput" placeholder="Search by name..." oninput="applyFilters()">
+                        </div>
+                    </div>
+                    <div class="control-panel">
+                        <div class="control-title">📋 Filtered Retailers (<span id="filteredCount">0</span>)</div>
+                        <div class="retailer-list" id="retailerList"></div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="territoryTab">
+                    <div class="control-panel">
+                        <div class="control-title">✏️ Draw Territory</div>
+                        <button class="t-btn" onclick="startDrawingTerritory()">🖊️ Start Drawing</button>
+                        <p style="font-size: 11px; color: #666; margin-top: 8px;">Use map tools to draw polygon/rectangle.</p>
+                    </div>
+                    <div class="control-panel hidden" id="territoryAssignPanel">
+                        <div class="control-title">📝 Assign Territory</div>
+                        <div class="control-group">
+                            <div class="control-label">Territory Name *</div>
+                            <input type="text" id="territoryName" placeholder="e.g., West Zone 1">
+                        </div>
+                        <div class="control-group">
+                            <div class="control-label">Sales Officer *</div>
+                            <input type="text" id="salesOfficer" placeholder="Officer name">
+                        </div>
+                        <div class="control-group">
+                            <div class="control-label">Contact Number</div>
+                            <input type="text" id="officerContact" placeholder="Mobile number">
+                        </div>
+                        <div class="control-group">
+                            <div class="control-label">Monthly Target (₹)</div>
+                            <input type="number" id="monthlyTarget" placeholder="0">
+                        </div>
+                        <div class="stats-grid-t">
+                            <div class="stat-card-t">
+                                <div class="stat-value-t" id="territoryRetailerCount">0</div>
+                                <div class="stat-label-t">Retailers in Area</div>
+                            </div>
+                        </div>
+                        <button class="t-btn t-btn-success" onclick="saveTerritory()">💾 Save Territory</button>
+                        <button class="t-btn t-btn-danger" onclick="cancelTerritory()" style="margin-top: 8px;">❌ Cancel</button>
+                    </div>
+                    <div class="control-panel">
+                        <div class="control-title">📋 Created Territories (<span id="territoryCount">0</span>)</div>
+                        <div id="territoriesList"><p style="text-align: center; color: #999; font-size: 12px; padding: 15px;">No territories yet.</p></div>
+                    </div>
+                    <div class="control-panel">
+                        <button class="t-btn t-btn-info" onclick="autoCreateTerritories()">🤖 Auto-Create by Region</button>
+                        <button class="t-btn t-btn-success" onclick="equalDistribution()">⚖️ Equal Distribution</button>
+                        <button class="t-btn t-btn-danger" onclick="clearAllTerritories()" style="margin-top: 8px;">🗑️ Clear All</button>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="exportTab">
+                    <div class="control-panel">
+                        <div class="control-title">📥 Export Data</div>
+                        <button class="t-btn" onclick="exportAllRetailers()">📊 Export All Retailers</button>
+                        <button class="t-btn t-btn-success" onclick="exportTerritories()" style="margin-top: 10px;">🗺️ Export Territories</button>
+                        <button class="t-btn t-btn-info" onclick="exportTerritoryRetailers()" style="margin-top: 10px;">📋 Export Assignments</button>
+                    </div>
+                    <div class="control-panel">
+                        <div class="control-title">💾 Save/Load Session</div>
+                        <button class="t-btn" onclick="saveSession()">💾 Save Session</button>
+                        <button class="t-btn t-btn-secondary" onclick="loadSession()" style="margin-top: 10px;">📂 Load Session</button>
+                        <input type="file" id="sessionFileInput" accept=".json" onchange="loadSessionFile(event)" style="display: none;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="map-container">
+                <div id="map"></div>
+                <div class="map-controls">
+                    <div class="map-control-panel">
+                        <div style="font-weight: 600; margin-bottom: 8px;">Map Layers</div>
+                        <label><input type="checkbox" checked onchange="toggleRetailers(this.checked)"> 🏪 Retailers</label>
+                        <label><input type="checkbox" checked onchange="toggleTerritories(this.checked)"> 🗺️ Territories</label>
+                    </div>
+                    <div class="map-control-panel">
+                        <div style="font-weight: 600; margin-bottom: 8px;">Color By</div>
+                        <select id="colorMode" onchange="updateMarkerColors()" style="width: 100%; padding: 5px; font-size: 12px;">
+                            <option value="region">Region</option>
+                            <option value="trade">Trade Type</option>
+                            <option value="territory">Territory</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="map-legend" id="mapLegend">
+                    <div class="legend-title">Legend</div>
+                    <div id="legendContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <div class="modal-overlay" id="modalAddSku">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">Add New SKU</span>
+                <button class="modal-close" onclick="closeModal('addSku')">
+                    <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">SKU Code</label>
+                    <input type="text" class="form-input" id="skuCode" placeholder="Enter SKU code">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Product Name</label>
+                    <input type="text" class="form-input" id="skuName" placeholder="Enter product name">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select class="form-input" id="skuCategory">
+                            <option value="">Select category</option>
+                            <option value="rice">Rice</option>
+                            <option value="wheat">Wheat</option>
+                            <option value="pulses">Pulses</option>
+                            <option value="oil">Oil</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Unit</label>
+                        <select class="form-input" id="skuUnit">
+                            <option value="">Select unit</option>
+                            <option value="kg">Kilogram</option>
+                            <option value="ltr">Litre</option>
+                            <option value="pcs">Pieces</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">MRP (₹)</label>
+                        <input type="number" class="form-input" id="skuMrp" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Selling Price (₹)</label>
+                        <input type="number" class="form-input" id="skuPrice" placeholder="0.00">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('addSku')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveSku()">Save SKU</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalAddPrice">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">Update Price</span>
+                <button class="modal-close" onclick="closeModal('addPrice')"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Select Product</label>
+                    <select class="form-input" id="priceProduct">
+                        <option value="">Choose product</option>
+                        <option value="basmati">Premium Basmati Rice - 5kg</option>
+                        <option value="sona">Sona Masoori - 10kg</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Current Price</label>
+                        <input type="text" class="form-input" value="₹450" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">New Price (₹)</label>
+                        <input type="number" class="form-input" id="newPrice" placeholder="0.00">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Effective Date</label>
+                    <input type="date" class="form-input" id="priceEffectiveDate">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('addPrice')">Cancel</button>
+                <button class="btn btn-primary" onclick="savePrice()">Update Price</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalAddScheme">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">Create Scheme</span>
+                <button class="modal-close" onclick="closeModal('addScheme')"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Scheme Name</label>
+                    <input type="text" class="form-input" id="schemeName" placeholder="Enter scheme name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Scheme Type</label>
+                    <select class="form-input" id="schemeType">
+                        <option value="">Select type</option>
+                        <option value="buy_get">Buy X Get Y Free</option>
+                        <option value="discount">Flat Discount</option>
+                        <option value="cashback">Cashback</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" class="form-input" id="schemeStartDate">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">End Date</label>
+                        <input type="date" class="form-input" id="schemeEndDate">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('addScheme')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveScheme()">Create Scheme</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalAddExpense">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">Add Expense</span>
+                <button class="modal-close" onclick="closeModal('addExpense')"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Expense Category</label>
+                    <select class="form-input" id="expenseCategory">
+                        <option value="">Select category</option>
+                        <option value="travel">Travel</option>
+                        <option value="food">Food & Entertainment</option>
+                        <option value="fuel">Fuel</option>
+                        <option value="misc">Miscellaneous</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Amount (₹)</label>
+                        <input type="number" class="form-input" id="expenseAmount" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-input" id="expenseDate">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-input" id="expenseDescription" placeholder="Enter expense details"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('addExpense')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveExpense()">Add Expense</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalAddCustomer">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">Add New Customer</span>
+                <button class="modal-close" onclick="closeModal('addCustomer')"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Business Name</label>
+                    <input type="text" class="form-input" id="newCustName" placeholder="Enter business name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Owner Name</label>
+                    <input type="text" class="form-input" id="newCustOwner" placeholder="Enter owner name">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" class="form-input" id="newCustPhone" placeholder="+91 XXXXXXXXXX">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Customer Type</label>
+                        <select class="form-input" id="newCustType">
+                            <option value="">Select type</option>
+                            <option value="retail">Retail</option>
+                            <option value="wholesale">Wholesale</option>
+                            <option value="distributor">Distributor</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Address</label>
+                    <textarea class="form-input" id="newCustAddress" placeholder="Enter full address"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('addCustomer')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveNewCustomer()">Add Customer</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOldCustomer">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">Customer Visit</span>
+                <button class="modal-close" onclick="closeModal('oldCustomer')"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Select Customer</label>
+                    <select class="form-input" id="oldCustSelect">
+                        <option value="">Choose customer</option>
+                        <option value="1">Sharma Grocery Store</option>
+                        <option value="2">Patel Supermart</option>
+                        <option value="3">Kumar Wholesale</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Visit Purpose</label>
+                    <select class="form-input" id="visitPurpose">
+                        <option value="">Select purpose</option>
+                        <option value="order">Take Order</option>
+                        <option value="payment">Payment Collection</option>
+                        <option value="complaint">Handle Complaint</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Notes</label>
+                    <textarea class="form-input" id="visitNotes" placeholder="Enter visit notes"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('oldCustomer')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveVisit()">Log Visit</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOnboarding">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">Customer Onboarding</span>
+                <button class="modal-close" onclick="closeModal('onboarding')"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Select Pending Customer</label>
+                    <select class="form-input" id="onboardCustomer">
+                        <option value="">Choose customer</option>
+                        <option value="1">New Market Store - Pending KYC</option>
+                        <option value="2">City Mart - Pending Verification</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Onboarding Status</label>
+                    <select class="form-input" id="onboardStatus">
+                        <option value="">Select status</option>
+                        <option value="kyc_done">KYC Completed</option>
+                        <option value="verified">Verified</option>
+                        <option value="active">Fully Onboarded</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Remarks</label>
+                    <textarea class="form-input" id="onboardRemarks" placeholder="Enter onboarding remarks"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('onboarding')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveOnboarding()">Update Status</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalIncentive">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">View Incentives</span>
+                <button class="modal-close" onclick="closeModal('incentive')"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="stats-grid-t">
+                    <div class="stat-card-t">
+                        <div class="stat-value-t">₹8,500</div>
+                        <div class="stat-label-t">Earned This Month</div>
+                    </div>
+                    <div class="stat-card-t">
+                        <div class="stat-value-t">₹45,000</div>
+                        <div class="stat-label-t">Year to Date</div>
+                    </div>
+                </div>
+                <div class="section-title" style="margin-top: 16px;">Incentive Breakdown</div>
+                <div class="card" style="padding: 12px;">
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border);">
+                        <div><strong>Target Achievement</strong><br><small style="color: var(--text-muted);">95% completed</small></div>
+                        <div style="color: var(--primary); font-weight: 700;">₹5,000</div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border);">
+                        <div><strong>New Customer Bonus</strong><br><small style="color: var(--text-muted);">5 new customers</small></div>
+                        <div style="color: var(--primary); font-weight: 700;">₹2,500</div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0;">
+                        <div><strong>Collection Bonus</strong><br><small style="color: var(--text-muted);">100% collection</small></div>
+                        <div style="color: var(--primary); font-weight: 700;">₹1,000</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" style="width: 100%;" onclick="closeModal('incentive')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="loading-overlay hidden" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p>Loading retailers...</p>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+
+    <script>
+    // ============================================================
+    // CONFIGURATION
+    // ============================================================
+    const CONFIG = {
+        githubUrl: 'https://raw.githubusercontent.com/saumenray-afk/rice-territory-tool/main/mumbai_rice_retailers.csv',
+        mapCenter: [19.1166, 72.8511],
+        mapZoom: 12
+    };
+
+    const VALID_USERS = {
+        'admin': 'admin123',
+        'manager': 'manager123',
+        'sales': 'sales123',
+        'demo': 'demo123'
+    };
+
+    const COLORS = {
+        regions: { 'West Mumbai': '#3498db', 'Central Mumbai': '#e74c3c', 'South Central Mumbai': '#27ae60' },
+        trades: { 'Kirana': '#9b59b6', 'Supermarket': '#f39c12' },
+        territories: ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9']
+    };
+
+    let map, currentUser = null, appMode = 'sales';
+    let retailers = [], territories = [], retailerMarkers = [], territoryLayers = [];
+    let drawControl = null, drawnItems = null, currentDrawnShape = null;
+    let showRetailersLayer = true, showTerritoriesLayer = true;
+
+    // ============================================================
+    // MODE SELECTION
+    // ============================================================
+    function selectMode(mode) {
+        appMode = mode;
+        document.getElementById('modeSales').classList.toggle('active', mode === 'sales');
+        document.getElementById('modeTerritory').classList.toggle('active', mode === 'territory');
+    }
+
+    // ============================================================
+    // AUTHENTICATION
+    // ============================================================
+    function handleLogin() {
+        const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+        const password = document.getElementById('loginPassword').value;
+
+        if (VALID_USERS[username] && VALID_USERS[username] === password) {
+            currentUser = username;
+            sessionStorage.setItem('user', username);
+            sessionStorage.setItem('appMode', appMode);
+            document.getElementById('loginScreen').style.display = 'none';
+
+            if (appMode === 'territory') {
+                showTerritoryMode();
+            } else {
+                showSalesMode();
+            }
+        } else {
+            document.getElementById('loginError').style.display = 'block';
+            setTimeout(() => document.getElementById('loginError').style.display = 'none', 3000);
+        }
+    }
+
+    function handleLogout() {
+        if (confirm('Are you sure you want to logout?')) {
+            sessionStorage.clear();
+            location.reload();
+        }
+    }
+
+    function checkSession() {
+        const user = sessionStorage.getItem('user');
+        const mode = sessionStorage.getItem('appMode') || 'sales';
+        if (user) {
+            currentUser = user;
+            appMode = mode;
+            document.getElementById('loginScreen').style.display = 'none';
+            if (appMode === 'territory') {
+                showTerritoryMode();
+            } else {
+                showSalesMode();
+            }
+        }
+    }
+
+    // ============================================================
+    // MODE SWITCHING
+    // ============================================================
+    function showSalesMode() {
+        document.getElementById('appContainer').classList.add('active');
+        document.getElementById('territoryContainer').classList.remove('active');
+        document.getElementById('userAvatar').textContent = currentUser.charAt(0).toUpperCase();
+        loadSalesDashboard();
+    }
+
+    function showTerritoryMode() {
+        document.getElementById('appContainer').classList.remove('active');
+        document.getElementById('territoryContainer').classList.add('active');
+        document.getElementById('userDisplayT').textContent = `👤 ${currentUser}`;
+        document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+        initializeMap();
+        loadFromGitHub();
+    }
+
+    function switchToTerritory() {
+        hideUserMenu();
+        appMode = 'territory';
+        sessionStorage.setItem('appMode', 'territory');
+        showTerritoryMode();
+    }
+
+    function switchToSales() {
+        appMode = 'sales';
+        sessionStorage.setItem('appMode', 'sales');
+        showSalesMode();
+    }
+
+    // ============================================================
+    // SALES MODE FUNCTIONS
+    // ============================================================
+    function loadSalesDashboard() {
+        const mockVisits = [
+            { name: 'Sharma Grocery Store', address: 'MG Road, Sector 12', time: '9:30 AM', status: 'visited' },
+            { name: 'Patel Supermart', address: 'Main Market, Block C', time: '11:00 AM', status: 'visited' },
+            { name: 'Kumar Wholesale', address: 'Industrial Area, Phase 2', time: '12:30 PM', status: 'pending' },
+            { name: 'Singh Retail Hub', address: 'City Center Mall', time: '2:00 PM', status: 'pending' }
+        ];
+
+        document.getElementById('todayVisits').innerHTML = mockVisits.map(visit => `
+            <div class="visit-item">
+                <div class="visit-avatar">${visit.name.charAt(0)}</div>
+                <div class="visit-info">
+                    <div class="visit-name">${visit.name}</div>
+                    <div class="visit-meta">${visit.address} • ${visit.time}</div>
+                </div>
+                <span class="visit-status status-${visit.status}">${visit.status}</span>
+            </div>
+        `).join('');
+    }
+
+    function switchPage(pageName, element) {
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        element.classList.add('active');
+        showToast(`Switched to ${pageName}`);
+    }
+
+    // ============================================================
+    // TERRITORY MODE - MAP
+    // ============================================================
+    function initializeMap() {
+        if (map) return;
+        map = L.map('map').setView(CONFIG.mapCenter, CONFIG.mapZoom);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+        drawnItems = new L.FeatureGroup();
+        map.addLayer(drawnItems);
+    }
+
+    async function loadFromGitHub() {
+        showLoading(true);
+        try {
+            const response = await fetch(CONFIG.githubUrl);
+            if (!response.ok) throw new Error('Failed');
+            parseAndLoadCSV(await response.text());
+        } catch (error) {
+            console.error(error);
+            alert('Failed to load data from GitHub. Using demo data.');
+            loadDemoData();
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    function loadDemoData() {
+        retailers = [
+            { name: 'Demo Store 1', latitude: 19.1176, longitude: 72.8512, region: 'West Mumbai', trade_type: 'Kirana', territory_id: '', assigned_officer: '' },
+            { name: 'Demo Store 2', latitude: 19.1200, longitude: 72.8550, region: 'Central Mumbai', trade_type: 'Supermarket', territory_id: '', assigned_officer: '' },
+            { name: 'Demo Store 3', latitude: 19.1150, longitude: 72.8480, region: 'West Mumbai', trade_type: 'Kirana', territory_id: '', assigned_officer: '' }
+        ];
+        initializeFilters();
+        updateMarkers();
+        updateStats();
+        updateLegend();
+    }
+
+    function parseAndLoadCSV(csvText) {
+        const lines = csvText.split('\n');
+        const headers = parseCSVLine(lines[0]);
+        retailers = [];
+
+        for (let i = 1; i < lines.length; i++) {
+            if (!lines[i].trim()) continue;
+            const values = parseCSVLine(lines[i]);
+            const obj = {};
+            headers.forEach((h, idx) => obj[h.trim().toLowerCase()] = values[idx] ? values[idx].trim() : '');
+
+            obj.latitude = parseFloat(obj.latitude || obj.lat) || 0;
+            obj.longitude = parseFloat(obj.longitude || obj.long) || 0;
+            obj.name = obj.name || 'Unknown';
+            obj.region = obj.region || 'Unknown';
+            obj.trade_type = obj.trade_type || obj.trade || 'Unknown';
+            obj.phone = obj.phone || '';
+            obj.territory_id = obj.territory_id || '';
+            obj.assigned_officer = obj.assigned_officer || '';
+
+            if (obj.latitude && obj.longitude) retailers.push(obj);
+        }
+
+        initializeFilters();
+        updateMarkers();
+        updateStats();
+        updateLegend();
+
+        if (retailers.length > 0) {
+            map.fitBounds(L.latLngBounds(retailers.map(r => [r.latitude, r.longitude])), { padding: [20, 20] });
+        }
+    }
+
+    function parseCSVLine(line) {
+        const result = [];
+        let current = '', inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+            const char = line[i];
+            if (char === '"') inQuotes = !inQuotes;
+            else if (char === ',' && !inQuotes) { result.push(current.trim()); current = ''; }
+            else current += char;
+        }
+        result.push(current.trim());
+        return result;
+    }
+
+    function initializeFilters() {
+        const regions = [...new Set(retailers.map(r => r.region))].filter(Boolean).sort();
+        const trades = [...new Set(retailers.map(r => r.trade_type))].filter(Boolean).sort();
+
+        const rf = document.getElementById('regionFilter');
+        rf.innerHTML = '<option value="all">All Regions</option>';
+        regions.forEach(r => rf.innerHTML += `<option value="${r}">${r}</option>`);
+
+        const tf = document.getElementById('tradeFilter');
+        tf.innerHTML = '<option value="all">All Types</option>';
+        trades.forEach(t => tf.innerHTML += `<option value="${t}">${t}</option>`);
+    }
+
+    function applyFilters() {
+        const region = document.getElementById('regionFilter').value;
+        const trade = document.getElementById('tradeFilter').value;
+        const allocation = document.getElementById('allocationFilter').value;
+        const search = document.getElementById('searchInput').value.toLowerCase();
+
+        const filtered = retailers.filter(r => {
+            if (region !== 'all' && r.region !== region) return false;
+            if (trade !== 'all' && r.trade_type !== trade) return false;
+            if (allocation === 'allocated' && !r.territory_id) return false;
+            if (allocation === 'unallocated' && r.territory_id) return false;
+            if (search && !r.name.toLowerCase().includes(search)) return false;
+            return true;
+        });
+
+        updateRetailerList(filtered);
+        document.getElementById('filteredCount').textContent = filtered.length;
+    }
+
+    function updateRetailerList(filtered) {
+        const listDiv = document.getElementById('retailerList');
+        if (filtered.length === 0) {
+            listDiv.innerHTML = '<p style="text-align: center; color: #999; padding: 15px;">No retailers match filters</p>';
+            return;
+        }
+
+        let html = '';
+        filtered.slice(0, 50).forEach((r, i) => {
+            html += `<div class="retailer-item" onclick="focusOnRetailer(${retailers.indexOf(r)})">
+                <div class="retailer-name-t">${r.name}</div>
+                <div class="retailer-meta">${r.region} • ${r.trade_type}</div>
+            </div>`;
+        });
+        listDiv.innerHTML = html;
+    }
+
+    function focusOnRetailer(index) {
+        const r = retailers[index];
+        map.setView([r.latitude, r.longitude], 16);
+        if (retailerMarkers[index]) retailerMarkers[index].openPopup();
+    }
+
+    function updateMarkers() {
+        retailerMarkers.forEach(m => map.removeLayer(m));
+        retailerMarkers = [];
+
+        retailers.forEach(r => {
+            const marker = L.circleMarker([r.latitude, r.longitude], {
+                radius: 6, fillColor: getMarkerColor(r), color: '#333', weight: 1, fillOpacity: 0.8
+            }).addTo(map);
+            const phone = formatPhoneNumber(r.phone);
+            const googleMapsUrl = `https://www.google.com/maps?q=${r.latitude},${r.longitude}`;
+            const popupContent = `
+                <div style="min-width: 200px;">
+                    <strong style="font-size: 14px; color: #333;">${r.name}</strong>
+                    <hr style="margin: 8px 0; border: none; border-top: 1px solid #eee;">
+                    <div style="font-size: 12px; color: #666; margin-bottom: 4px;">📍 ${r.region}</div>
+                    <div style="font-size: 12px; color: #666; margin-bottom: 4px;">🏪 ${r.trade_type}</div>
+                    ${phone ? `<div style="font-size: 12px; color: #666; margin-bottom: 8px;">📞 <a href="tel:${phone}" style="color: #2196f3; font-weight: 600;">${phone}</a></div>` : ''}
+                    ${r.territory_id ? `<div style="font-size: 11px; color: #27ae60; margin-bottom: 8px;">✅ Assigned: ${r.territory_id}</div>` : '<div style="font-size: 11px; color: #e74c3c; margin-bottom: 8px;">⚠️ Unassigned</div>'}
+                    <a href="${googleMapsUrl}" target="_blank" style="display: inline-block; padding: 6px 12px; background: #4285f4; color: white; text-decoration: none; border-radius: 4px; font-size: 11px; font-weight: 600;">
+                        🗺️ Open in Google Maps
+                    </a>
+                </div>
+            `;
+            marker.bindPopup(popupContent);
+            retailerMarkers.push(marker);
+        });
+
+        document.getElementById('retailerCount').textContent = `📍 ${retailers.length} Retailers`;
+    }
+
+    function formatPhoneNumber(phone) {
+        if (!phone) return '';
+        // Convert scientific notation to number if needed (e.g., 9.19083E+11)
+        let num = phone.toString();
+        if (num.includes('E') || num.includes('e')) {
+            num = parseFloat(num).toFixed(0);
+        }
+        // Remove any non-digit characters
+        num = num.replace(/\D/g, '');
+        // Format as Indian phone number
+        if (num.length === 10) {
+            return '+91 ' + num.slice(0, 5) + ' ' + num.slice(5);
+        } else if (num.length === 12 && num.startsWith('91')) {
+            return '+91 ' + num.slice(2, 7) + ' ' + num.slice(7);
+        }
+        return num;
+    }
+
+    function getMarkerColor(r) {
+        const mode = document.getElementById('colorMode')?.value || 'region';
+        if (mode === 'region') return COLORS.regions[r.region] || '#999';
+        if (mode === 'trade') return COLORS.trades[r.trade_type] || '#999';
+        if (mode === 'territory' && r.territory_id) {
+            const idx = territories.findIndex(t => t.id === r.territory_id);
+            return idx >= 0 ? COLORS.territories[idx % COLORS.territories.length] : '#999';
+        }
+        return '#e67e22';
+    }
+
+    function updateMarkerColors() {
+        retailerMarkers.forEach((m, i) => m.setStyle({ fillColor: getMarkerColor(retailers[i]) }));
+        updateLegend();
+    }
+
+    function updateStats() {
+        document.getElementById('totalRetailers').textContent = retailers.length;
+        document.getElementById('totalTerritories').textContent = territories.length;
+        document.getElementById('allocatedRetailers').textContent = retailers.filter(r => r.territory_id).length;
+        document.getElementById('unallocatedRetailers').textContent = retailers.filter(r => !r.territory_id).length;
+
+        // Region analysis
+        const regionCounts = {};
+        retailers.forEach(r => { regionCounts[r.region] = (regionCounts[r.region] || 0) + 1; });
+        document.getElementById('regionAnalysis').innerHTML = Object.entries(regionCounts).map(([region, count]) =>
+            `<div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #eee;"><span>${region}</span><strong>${count}</strong></div>`
+        ).join('');
+    }
+
+    function updateLegend() {
+        const mode = document.getElementById('colorMode')?.value || 'region';
+        let html = '';
+        if (mode === 'region') {
+            Object.entries(COLORS.regions).forEach(([name, color]) => {
+                html += `<div class="legend-item"><div class="legend-color" style="background: ${color};"></div><span>${name}</span></div>`;
+            });
+        } else if (mode === 'trade') {
+            Object.entries(COLORS.trades).forEach(([name, color]) => {
+                html += `<div class="legend-item"><div class="legend-color" style="background: ${color};"></div><span>${name}</span></div>`;
+            });
+        }
+        document.getElementById('legendContent').innerHTML = html || '<span style="color: #999;">No legend</span>';
+    }
+
+    function toggleRetailers(show) {
+        showRetailersLayer = show;
+        retailerMarkers.forEach(m => m.setStyle({ opacity: show ? 1 : 0, fillOpacity: show ? 0.8 : 0 }));
+    }
+
+    function toggleTerritories(show) {
+        showTerritoriesLayer = show;
+        territoryLayers.forEach(l => l.setStyle({ opacity: show ? 1 : 0, fillOpacity: show ? 0.2 : 0 }));
+    }
+
+    // Territory drawing functions
+    function startDrawingTerritory() {
+        if (!drawControl) {
+            drawControl = new L.Control.Draw({
+                draw: { polyline: false, circle: false, circlemarker: false, marker: false },
+                edit: { featureGroup: drawnItems }
+            });
+            map.addControl(drawControl);
+
+            map.on(L.Draw.Event.CREATED, function(e) {
+                currentDrawnShape = e.layer;
+                drawnItems.addLayer(currentDrawnShape);
+                countRetailersInShape();
+                document.getElementById('territoryAssignPanel').classList.remove('hidden');
+            });
+        }
+        showToast('Use the draw tools on the map to create a territory');
+    }
+
+    function countRetailersInShape() {
+        if (!currentDrawnShape) return 0;
+        let count = 0;
+        retailers.forEach(r => {
+            const point = L.latLng(r.latitude, r.longitude);
+            if (currentDrawnShape.getBounds && currentDrawnShape.getBounds().contains(point)) count++;
+        });
+        document.getElementById('territoryRetailerCount').textContent = count;
+        return count;
+    }
+
+    function saveTerritory() {
+        const name = document.getElementById('territoryName').value.trim();
+        const officer = document.getElementById('salesOfficer').value.trim();
+        if (!name || !officer) { alert('Please fill required fields'); return; }
+
+        const id = 'T' + (territories.length + 1).toString().padStart(3, '0');
+        const color = COLORS.territories[territories.length % COLORS.territories.length];
+
+        currentDrawnShape.setStyle({ color, fillColor: color, weight: 3, fillOpacity: 0.2 });
+        territoryLayers.push(currentDrawnShape);
+
+        const retailersInTerritory = [];
+        retailers.forEach(r => {
+            const point = L.latLng(r.latitude, r.longitude);
+            if (currentDrawnShape.getBounds && currentDrawnShape.getBounds().contains(point)) {
+                r.territory_id = id;
+                r.assigned_officer = officer;
+                retailersInTerritory.push(r);
+            }
+        });
+
+        territories.push({
+            id, name, officer,
+            contact: document.getElementById('officerContact').value,
+            target: document.getElementById('monthlyTarget').value,
+            retailerCount: retailersInTerritory.length,
+            layer: currentDrawnShape, color
+        });
+
+        updateStats();
+        updateMarkerColors();
+        updateTerritoriesList();
+        cancelTerritory();
+        showToast(`Territory "${name}" created with ${retailersInTerritory.length} retailers!`);
+    }
+
+    function cancelTerritory() {
+        if (currentDrawnShape) {
+            drawnItems.removeLayer(currentDrawnShape);
+            currentDrawnShape = null;
+        }
+        document.getElementById('territoryAssignPanel').classList.add('hidden');
+        document.getElementById('territoryName').value = '';
+        document.getElementById('salesOfficer').value = '';
+        document.getElementById('officerContact').value = '';
+        document.getElementById('monthlyTarget').value = '';
+    }
+
+    function updateTerritoriesList() {
+        const container = document.getElementById('territoriesList');
+        if (territories.length === 0) {
+            container.innerHTML = '<p style="text-align: center; color: #999; font-size: 12px; padding: 15px;">No territories yet.</p>';
+            return;
+        }
+
+        container.innerHTML = territories.map((t, i) => `
+            <div class="territory-item" style="border-left-color: ${t.color};">
+                <div class="territory-header-item">
+                    <div>
+                        <div class="territory-name">${t.name}</div>
+                        <div class="territory-id">${t.id}</div>
+                    </div>
+                </div>
+                <div class="territory-stats-t">
+                    <div class="territory-stat-t">
+                        <div class="territory-stat-label">Officer</div>
+                        <div class="territory-stat-value">${t.officer}</div>
+                    </div>
+                    <div class="territory-stat-t">
+                        <div class="territory-stat-label">Retailers</div>
+                        <div class="territory-stat-value">${t.retailerCount}</div>
+                    </div>
+                </div>
+                <div class="action-btns">
+                    <button style="background: #3498db; color: white;" onclick="focusTerritory(${i})">📍 Focus</button>
+                    <button style="background: #e74c3c; color: white;" onclick="deleteTerritory(${i})">🗑️ Delete</button>
+                </div>
+            </div>
+        `).join('');
+
+        document.getElementById('territoryCount').textContent = territories.length;
+    }
+
+    function focusTerritory(i) {
+        const t = territories[i];
+        if (t.layer) map.fitBounds(t.layer.getBounds());
+    }
+
+    function deleteTerritory(i) {
+        const t = territories[i];
+        if (!confirm(`Delete "${t.name}"?`)) return;
+        if (t.layer) drawnItems.removeLayer(t.layer);
+        retailers.forEach(r => { if (r.territory_id === t.id) { r.territory_id = ''; r.assigned_officer = ''; } });
+        territories.splice(i, 1);
+        updateStats();
+        updateMarkerColors();
+        updateTerritoriesList();
+    }
+
+    function autoCreateTerritories() {
+        if (!retailers.length) { alert('No retailers loaded!'); return; }
+        const regions = [...new Set(retailers.map(r => r.region))].filter(Boolean);
+        if (!confirm(`Auto-create ${regions.length} territories based on regions?`)) return;
+
+        regions.forEach(region => {
+            const rr = retailers.filter(r => r.region === region);
+            if (!rr.length) return;
+            const lats = rr.map(r => r.latitude), lngs = rr.map(r => r.longitude);
+            const bounds = [[Math.min(...lats) - 0.002, Math.min(...lngs) - 0.002], [Math.max(...lats) + 0.002, Math.max(...lngs) + 0.002]];
+            const color = COLORS.territories[territories.length % COLORS.territories.length];
+            const rect = L.rectangle(bounds, { color, fillColor: color, weight: 3, fillOpacity: 0.2 });
+            drawnItems.addLayer(rect);
+            territoryLayers.push(rect);
+            const id = 'T' + (territories.length + 1).toString().padStart(3, '0');
+            territories.push({ id, name: `${region} Territory`, officer: 'Unassigned', retailerCount: rr.length, layer: rect, color });
+            rr.forEach(r => { r.territory_id = id; r.assigned_officer = 'Unassigned'; });
+        });
+
+        updateStats();
+        updateMarkerColors();
+        updateTerritoriesList();
+        showToast(`Created ${regions.length} territories!`);
+    }
+
+    function equalDistribution() {
+        if (!retailers.length) { alert('No retailers loaded!'); return; }
+        
+        const salesmanCount = prompt('Enter number of salesmen for equal distribution:', '5');
+        if (!salesmanCount || isNaN(salesmanCount) || parseInt(salesmanCount) < 1) {
+            alert('Please enter a valid number of salesmen (minimum 1)');
+            return;
+        }
+        
+        const numSalesmen = parseInt(salesmanCount);
+        const retailersPerSalesman = Math.floor(retailers.length / numSalesmen);
+        const extraRetailers = retailers.length % numSalesmen;
+        
+        const confirmMsg = `This will create ${numSalesmen} territories with approximately ${retailersPerSalesman} retailers each.\n\n` +
+            `Total: ${retailers.length} retailers\n` +
+            `${extraRetailers > 0 ? `(${extraRetailers} territories will have ${retailersPerSalesman + 1} retailers)` : ''}\n\n` +
+            `Existing territories will be cleared. Continue?`;
+        
+        if (!confirm(confirmMsg)) return;
+        
+        // Clear existing territories first
+        territories.forEach(t => { if (t.layer) drawnItems.removeLayer(t.layer); });
+        retailers.forEach(r => { r.territory_id = ''; r.assigned_officer = ''; });
+        territories = [];
+        territoryLayers = [];
+        
+        // Sort retailers by region first, then by location for better grouping
+        const sortedRetailers = [...retailers].sort((a, b) => {
+            if (a.region !== b.region) return a.region.localeCompare(b.region);
+            return a.latitude - b.latitude || a.longitude - b.longitude;
+        });
+        
+        let retailerIndex = 0;
+        for (let i = 0; i < numSalesmen; i++) {
+            const count = retailersPerSalesman + (i < extraRetailers ? 1 : 0);
+            if (count === 0) continue;
+            
+            const territoryRetailers = sortedRetailers.slice(retailerIndex, retailerIndex + count);
+            retailerIndex += count;
+            
+            if (!territoryRetailers.length) continue;
+            
+            const lats = territoryRetailers.map(r => r.latitude);
+            const lngs = territoryRetailers.map(r => r.longitude);
+            const bounds = [[Math.min(...lats) - 0.002, Math.min(...lngs) - 0.002], [Math.max(...lats) + 0.002, Math.max(...lngs) + 0.002]];
+            
+            const color = COLORS.territories[i % COLORS.territories.length];
+            const rect = L.rectangle(bounds, { color, fillColor: color, weight: 3, fillOpacity: 0.2 });
+            drawnItems.addLayer(rect);
+            territoryLayers.push(rect);
+            
+            const id = 'T' + (i + 1).toString().padStart(3, '0');
+            const officerName = `Salesman ${i + 1}`;
+            
+            territories.push({
+                id,
+                name: `Territory ${i + 1}`,
+                officer: officerName,
+                contact: '',
+                target: '',
+                retailerCount: territoryRetailers.length,
+                layer: rect,
+                color
+            });
+            
+            // Assign retailers to this territory
+            territoryRetailers.forEach(tr => {
+                const original = retailers.find(r => r.name === tr.name && r.latitude === tr.latitude);
+                if (original) {
+                    original.territory_id = id;
+                    original.assigned_officer = officerName;
+                }
+            });
+        }
+        
+        updateStats();
+        updateMarkerColors();
+        updateTerritoriesList();
+        showToast(`Created ${numSalesmen} territories with equal distribution!`);
+    }
+
+    function clearAllTerritories() {
+        if (!territories.length) { alert('No territories to clear!'); return; }
+        if (!confirm(`Delete ALL ${territories.length} territories?`)) return;
+        territories.forEach(t => { if (t.layer) drawnItems.removeLayer(t.layer); });
+        retailers.forEach(r => { r.territory_id = ''; r.assigned_officer = ''; });
+        territories = [];
+        territoryLayers = [];
+        updateStats();
+        updateMarkerColors();
+        updateTerritoriesList();
+        showToast('All territories cleared!');
+    }
+
+    // Export functions
+    function exportAllRetailers() {
+        if (!retailers.length) { alert('No retailers!'); return; }
+        let csv = 'Name,Latitude,Longitude,Region,Trade Type,Territory ID,Assigned Officer\n';
+        retailers.forEach(r => csv += `"${r.name}",${r.latitude},${r.longitude},"${r.region}","${r.trade_type}","${r.territory_id}","${r.assigned_officer}"\n`);
+        downloadCSV(csv, `retailers_${getDateString()}.csv`);
+    }
+
+    function exportTerritories() {
+        if (!territories.length) { alert('No territories!'); return; }
+        let csv = 'Territory ID,Name,Officer,Retailer Count\n';
+        territories.forEach(t => csv += `"${t.id}","${t.name}","${t.officer}","${t.retailerCount}"\n`);
+        downloadCSV(csv, `territories_${getDateString()}.csv`);
+    }
+
+    function exportTerritoryRetailers() {
+        if (!territories.length) { alert('No territories!'); return; }
+        let csv = 'Territory ID,Territory Name,Officer,Retailer Name,Region\n';
+        territories.forEach(t => {
+            retailers.filter(r => r.territory_id === t.id).forEach(r => csv += `"${t.id}","${t.name}","${t.officer}","${r.name}","${r.region}"\n`);
+        });
+        downloadCSV(csv, `territory_assignments_${getDateString()}.csv`);
+    }
+
+    function saveSession() {
+        const session = {
+            retailers, territories: territories.map(t => ({
+                id: t.id, name: t.name, officer: t.officer, retailerCount: t.retailerCount, color: t.color,
+                bounds: t.layer && t.layer.getBounds ? [[t.layer.getBounds().getSouth(), t.layer.getBounds().getWest()], [t.layer.getBounds().getNorth(), t.layer.getBounds().getEast()]] : null
+            }))
+        };
+        const blob = new Blob([JSON.stringify(session, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `session_${getDateString()}.json`;
+        a.click();
+    }
+
+    function loadSession() { document.getElementById('sessionFileInput').click(); }
+
+    function loadSessionFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const session = JSON.parse(e.target.result);
+                retailers = session.retailers || [];
+                territories.forEach(t => { if (t.layer) drawnItems.removeLayer(t.layer); });
+                territories = [];
+                territoryLayers = [];
+                if (session.territories) {
+                    session.territories.forEach(t => {
+                        if (t.bounds) {
+                            const rect = L.rectangle(t.bounds, { color: t.color, fillColor: t.color, weight: 3, fillOpacity: 0.2 });
+                            drawnItems.addLayer(rect);
+                            territoryLayers.push(rect);
+                            territories.push({ ...t, layer: rect });
+                        }
+                    });
+                }
+                initializeFilters();
+                updateMarkers();
+                updateStats();
+                updateLegend();
+                updateTerritoriesList();
+                showToast(`Session loaded! ${retailers.length} retailers, ${territories.length} territories`);
+            } catch (err) {
+                alert('Failed to load session file!');
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    // ============================================================
+    // MODAL FUNCTIONS
+    // ============================================================
+    function openModal(modalName) {
+        const modalId = 'modal' + modalName.charAt(0).toUpperCase() + modalName.slice(1);
+        document.getElementById(modalId).classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(modalName) {
+        const modalId = 'modal' + modalName.charAt(0).toUpperCase() + modalName.slice(1);
+        document.getElementById(modalId).classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+    });
+
+    function saveSku() { showToast('SKU saved successfully!'); closeModal('addSku'); }
+    function savePrice() { showToast('Price updated successfully!'); closeModal('addPrice'); }
+    function saveScheme() { showToast('Scheme created successfully!'); closeModal('addScheme'); }
+    function saveExpense() { showToast('Expense added successfully!'); closeModal('addExpense'); }
+    function saveNewCustomer() { showToast('Customer added successfully!'); closeModal('addCustomer'); }
+    function saveVisit() { showToast('Visit logged successfully!'); closeModal('oldCustomer'); }
+    function saveOnboarding() { showToast('Onboarding status updated!'); closeModal('onboarding'); }
+
+    // ============================================================
+    // UI HELPERS
+    // ============================================================
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        event.target.classList.add('active');
+        document.getElementById(tabName + 'Tab').classList.add('active');
+    }
+
+    function toggleUserMenu() { document.getElementById('userMenu').classList.toggle('show'); }
+    function hideUserMenu() { document.getElementById('userMenu').classList.remove('show'); }
+
+    document.addEventListener('click', function(e) {
+        const menu = document.getElementById('userMenu');
+        const avatar = document.getElementById('userAvatar');
+        if (menu && !menu.contains(e.target) && e.target !== avatar) hideUserMenu();
+    });
+
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function showLoading(show) { document.getElementById('loadingOverlay').classList.toggle('hidden', !show); }
+    function getDateString() { return new Date().toISOString().split('T')[0]; }
+    function downloadCSV(csv, filename) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+        a.download = filename;
+        a.click();
+    }
+
+    // ============================================================
+    // INIT
+    // ============================================================
+    document.getElementById('loginPassword').addEventListener('keypress', e => { if (e.key === 'Enter') handleLogin(); });
+
+    window.onload = function() {
+        checkSession();
+        const today = new Date().toISOString().split('T')[0];
+        document.querySelectorAll('input[type="date"]').forEach(input => { if (!input.value) input.value = today; });
+    };
+
+    console.log('📱 SalesPro - Field Sales & Territory Management PWA loaded');
+    </script>
+</body>
+</html>
